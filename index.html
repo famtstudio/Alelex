@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexander Castañeda · Editor de video</title>
+<meta name="description" content="Alexander Castañeda, editor de video con 5 años de experiencia. Videos de YouTube, anuncios para marcas, marca personal y videoclips: montaje, narrativa, audio y color.">
+<meta property="og:title" content="Alexander Castañeda · Editor de video">
+<meta property="og:description" content="Convierto tu material en videos dinámicos, pulidos y con alta retención.">
+<meta property="og:image" content="img/poster-reel.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230B0B0C'/%3E%3Ctext x='50' y='74' font-size='70' text-anchor='middle' font-family='Impact,Arial Black,Arial' fill='%23E3141B'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PALETA DE ALEX (sacada de su reel: rojo fuerte y blanco sobre oscuro)
+   Para cambiar un color, cámbialo solo aquí.
+   ============================================================ */
+:root{
+  --negro:#0B0B0C;        /* fondo principal */
+  --carbon:#141416;       /* fondo de secciones alternas */
+  --grafito:#1E1E21;      /* tarjetas y bordes */
+  --linea:#2A2A2E;        /* líneas finas */
+  --rojo:#E3141B;         /* titulares y botones */
+  --rojo-oscuro:#9E0E13;
+  --blanco:#F4F2EE;       /* texto principal */
+  --gris:#9A9AA2;         /* texto secundario */
+
+  --f-titulo:"Anton",Impact,"Arial Narrow",sans-serif;
+  --f-texto:"Archivo",system-ui,sans-serif;
+  --f-codigo:"JetBrains Mono",ui-monospace,monospace;
+
+  --ancho:1180px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--f-texto);
+  color:var(--blanco);
+  background:var(--negro);
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img,video,iframe{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.envoltura{width:min(var(--ancho),100% - 32px);margin-inline:auto}
+
+/* Grano de película sobre toda la página (sin imágenes) */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Etiqueta tipo código de tiempo */
+.tc{
+  font-family:var(--f-codigo);font-size:.75rem;letter-spacing:.08em;color:var(--gris);
+  display:inline-flex;align-items:center;gap:.6em;text-transform:uppercase;
+}
+.tc::before{content:"";width:8px;height:8px;background:var(--rojo);display:inline-block}
+
+h1,h2,h3{font-family:var(--f-titulo);font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.005em}
+h2{font-size:clamp(2.6rem,7vw,5.2rem)}
+h2 .r{color:var(--rojo)}
+.intro-seccion{color:var(--gris);max-width:560px;margin-top:18px;font-size:1.05rem}
+
+/* ---------- MENÚ ---------- */
+.menu{
+  position:sticky;top:0;z-index:40;
+  background:rgba(11,11,12,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--linea);
+}
+.menu .envoltura{display:flex;align-items:center;justify-content:space-between;height:62px;gap:16px}
+.marca{font-family:var(--f-titulo);font-size:1.35rem;text-transform:uppercase;letter-spacing:.02em}
+.marca b{color:var(--rojo);font-weight:400}
+.menu nav{display:flex;gap:26px;font-size:.92rem;color:var(--gris)}
+.menu nav a:hover{color:var(--blanco)}
+.boton{
+  display:inline-flex;align-items:center;gap:.55em;
+  background:var(--rojo);color:#fff;font-weight:700;font-size:.95rem;
+  padding:.85em 1.4em;border:1px solid var(--rojo);transition:background .25s,color .25s;
+}
+.boton:hover{background:transparent;color:var(--rojo)}
+.boton.borde{background:transparent;color:var(--blanco);border-color:var(--linea)}
+.boton.borde:hover{border-color:var(--blanco)}
+.menu .boton{padding:.6em 1.1em;font-size:.86rem}
+
+/* ---------- PORTADA ---------- */
+.portada{padding:clamp(48px,8vw,96px) 0 clamp(56px,8vw,100px);position:relative}
+.portada .envoltura{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(32px,5vw,72px);align-items:center}
+.titular{font-size:clamp(4.4rem,14vw,11rem);color:var(--rojo);line-height:.84}
+.titular span{display:block}
+.titular .blanco{color:var(--blanco)}
+.portada .nombre{font-family:var(--f-titulo);font-size:clamp(1.5rem,3vw,2.2rem);text-transform:uppercase;margin-top:26px;letter-spacing:.02em}
+.portada p.bajada{color:var(--gris);font-size:1.12rem;max-width:520px;margin-top:10px}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.datos{display:flex;gap:34px;margin-top:40px;flex-wrap:wrap}
+.datos div{border-left:2px solid var(--rojo);padding-left:14px}
+.datos b{font-family:var(--f-titulo);font-size:2rem;font-weight:400;display:block;line-height:1}
+.datos small{color:var(--gris);font-size:.82rem}
+
+.telefono{position:relative;justify-self:center;width:min(320px,100%)}
+.telefono .marco-reel{
+  position:relative;aspect-ratio:9/16;background:#000;overflow:hidden;
+  border:1px solid var(--linea);box-shadow:0 30px 80px -30px rgba(227,20,27,.45);
+}
+.telefono video{width:100%;height:100%;object-fit:cover}
+.telefono .rec{
+  position:absolute;top:12px;left:12px;font-family:var(--f-codigo);font-size:.7rem;
+  background:rgba(0,0,0,.6);padding:4px 8px;display:flex;align-items:center;gap:6px;letter-spacing:.08em
+}
+.telefono .rec i{width:7px;height:7px;border-radius:50%;background:var(--rojo);animation:parpadeo 1.4s infinite}
+@keyframes parpadeo{50%{opacity:.2}}
+.sonido{
+  position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.25);
+  font-size:.78rem;font-weight:600;padding:7px 12px;
+}
+.sonido:hover{border-color:#fff}
+.telefono figcaption{margin-top:12px;display:flex;justify-content:space-between}
+
+/* ---------- LÍNEA DE TIEMPO (separador) ---------- */
+.regla{
+  height:34px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  background:
+    repeating-linear-gradient(90deg,var(--linea) 0 1px,transparent 1px 12px) bottom/100% 8px no-repeat,
+    repeating-linear-gradient(90deg,#3a3a40 0 1px,transparent 1px 120px) bottom/100% 16px no-repeat,
+    var(--carbon);
+  position:relative;overflow:hidden;
+}
+.regla::after{
+  content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--rojo);left:0;
+  animation:cabezal 14s linear infinite;
+}
+@keyframes cabezal{to{left:100%}}
+
+/* ---------- SOBRE MÍ ---------- */
+.sobre{padding:clamp(64px,9vw,120px) 0;background:var(--carbon)}
+.sobre .envoltura{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(32px,6vw,80px);align-items:center}
+.retrato{position:relative}
+.retrato img{width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(.35) contrast(1.05)}
+.retrato::before{
+  content:"";position:absolute;inset:14px -14px -14px 14px;border:2px solid var(--rojo);z-index:-1;
+}
+.retrato .placa{
+  position:absolute;left:0;bottom:22px;background:var(--rojo);color:#fff;
+  font-family:var(--f-titulo);text-transform:uppercase;font-size:1.25rem;padding:6px 14px;
+}
+.sobre .texto p{font-size:1.1rem;color:#d8d6d2;margin-top:18px}
+.sobre .texto p strong{color:var(--blanco)}
+
+/* Pistas de edición: montaje, narrativa, audio, color */
+.pistas{margin-top:34px;border:1px solid var(--linea);background:var(--negro)}
+.pista{display:grid;grid-template-columns:56px 1fr;border-bottom:1px solid var(--linea);min-height:58px}
+.pista:last-child{border-bottom:0}
+.pista .id{
+  font-family:var(--f-codigo);font-size:.78rem;color:var(--gris);display:grid;place-items:center;
+  border-right:1px solid var(--linea);background:var(--carbon)
+}
+.pista .clip{margin:9px 12px;display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:.95rem;position:relative;overflow:hidden}
+.pista .clip small{color:rgba(255,255,255,.7);font-weight:400;margin-left:10px;font-size:.84rem}
+.pista.v1 .clip{background:#4b2a8a}
+.pista.v2 .clip{background:#2d5f9e}
+.pista.a1 .clip{background:#1f7a55}
+.pista.c1 .clip{background:var(--rojo-oscuro)}
+.pista.a1 .clip::after{
+  content:"";position:absolute;inset:auto 0 6px 0;height:16px;opacity:.35;
+  background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 5px);
+  -webkit-mask:linear-gradient(90deg,#000 0 8%,transparent 8% 10%,#000 10% 34%,transparent 34% 37%,#000 37% 70%,transparent 70% 73%,#000 73%);
+          mask:linear-gradient(90deg,#000 0 8%,transparent 8% 10%,#000 10% 34%,transparent 34% 37%,#000 37% 70%,transparent 70% 73%,#000 73%);
+}
+
+/* ---------- TRABAJOS ---------- */
+.trabajo{padding:clamp(64px,9vw,120px) 0}
+.cabecera{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.filtro{
+  border:1px solid var(--linea);padding:.55em 1em;font-size:.9rem;font-weight:600;color:var(--gris);
+  display:inline-flex;gap:.5em;align-items:center;transition:border-color .2s,color .2s
+}
+.filtro small{font-family:var(--f-codigo);font-size:.72rem;opacity:.8}
+.filtro:hover{color:var(--blanco);border-color:#55555c}
+.filtro[aria-pressed="true"]{background:var(--blanco);color:var(--negro);border-color:var(--blanco)}
+
+.rejilla{
+  display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:30px;
+}
+.pieza{grid-column:span 3}
+.pieza.horizontal{grid-column:span 6}
+.pieza.oculta{display:none}
+.pantalla{position:relative;background:#000;aspect-ratio:9/16;overflow:hidden;border:1px solid var(--linea)}
+.pieza.horizontal .pantalla{aspect-ratio:16/9}
+.pantalla img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease-out,opacity .3s}
+.pantalla iframe{width:100%;height:100%;border:0}
+.pieza:hover .pantalla img{transform:scale(1.03)}
+.play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55))}
+.play i{
+  width:62px;height:62px;background:var(--rojo);display:grid;place-items:center;
+  transition:transform .25s ease-out;
+}
+.play i::before{content:"";border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.pieza:hover .play i{transform:scale(1.08)}
+.pie{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding-top:12px}
+.pie b{font-weight:600;font-size:.98rem;line-height:1.3}
+.pie em{font-style:normal;font-family:var(--f-codigo);font-size:.7rem;color:var(--gris);text-transform:uppercase;white-space:nowrap;letter-spacing:.06em}
+
+/* ---------- SERVICIOS ---------- */
+.servicios{padding:clamp(64px,9vw,120px) 0;background:var(--carbon)}
+.lista-servicios{margin-top:40px;border-top:1px solid var(--linea)}
+.servicio{
+  display:grid;grid-template-columns:90px 1fr 1.2fr;gap:24px;align-items:baseline;
+  padding:28px 0;border-bottom:1px solid var(--linea);transition:background .25s
+}
+.servicio:hover{background:rgba(255,255,255,.02)}
+.servicio .num{font-family:var(--f-codigo);color:var(--rojo);font-size:.85rem}
+.servicio h3{font-size:clamp(1.7rem,3.4vw,2.6rem)}
+.servicio p{color:var(--gris)}
+
+/* ---------- CONTACTO ---------- */
+.contacto{padding:clamp(80px,11vw,140px) 0;text-align:center;position:relative;overflow:hidden}
+.contacto h2{font-size:clamp(3.4rem,11vw,8.5rem)}
+.contacto p{color:var(--gris);max-width:520px;margin:18px auto 0;font-size:1.08rem}
+.contacto .acciones{justify-content:center}
+.redes{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.redes a{
+  display:inline-flex;align-items:center;gap:8px;border:1px solid var(--linea);padding:.6em 1em;
+  font-size:.9rem;color:var(--gris);transition:color .2s,border-color .2s
+}
+.redes a:hover{color:var(--blanco);border-color:var(--blanco)}
+.redes svg{width:17px;height:17px;fill:currentColor}
+
+footer{border-top:1px solid var(--linea);padding:26px 0;color:var(--gris);font-size:.85rem}
+footer .envoltura{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* Aparición suave al hacer scroll */
+.aparece{opacity:0;transform:translateY(18px);transition:opacity .7s ease-out,transform .7s ease-out}
+.aparece.visible{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .aparece{opacity:1;transform:none;transition:none}
+  .regla::after,.telefono .rec i{animation:none}
+}
+
+/* ---------- CELULAR ---------- */
+@media (max-width:900px){
+  .portada .envoltura,.sobre .envoltura{grid-template-columns:1fr}
+  .telefono{width:min(300px,100%)}
+  .retrato{max-width:380px}
+  .pieza{grid-column:span 6}
+  .pieza.horizontal{grid-column:span 12}
+  .servicio{grid-template-columns:60px 1fr}
+  .servicio p{grid-column:2}
+  .menu nav{display:none}
+}
+@media (max-width:520px){
+  .menu .envoltura{height:56px}
+  .marca{font-size:1.05rem;white-space:nowrap}
+  .menu .boton{font-size:.78rem;padding:.55em .8em;white-space:nowrap}
+  .retrato::before{inset:10px -10px -10px 10px}
+  .rejilla{gap:12px}
+  .pie{flex-direction:column;gap:2px}
+  .datos{gap:22px}
+}
+</style>
+</head>
+<body>
+
+<header class="menu">
+  <div class="envoltura">
+    <a class="marca" href="#inicio">Alexander <b>Castañeda</b></a>
+    <nav aria-label="Secciones">
+      <a href="#sobre">Sobre mí</a>
+      <a href="#trabajo">Trabajos</a>
+      <a href="#servicios">Servicios</a>
+    </nav>
+    <a class="boton" href="#contacto">Trabaja conmigo</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada" id="inicio">
+  <div class="envoltura">
+    <div class="aparece">
+      <span class="tc">Editor de video · Postproducción</span>
+      <h1 class="titular" style="margin-top:18px"><span>Video</span><span class="blanco">Editor</span></h1>
+      <div class="nombre">Alexander Castañeda</div>
+      <p class="bajada">Ayudo a marcas y creadores a convertir su material en videos dinámicos, pulidos y con alta retención.</p>
+      <div class="acciones">
+        <a class="boton" href="#trabajo">Ver mis trabajos</a>
+        <a class="boton borde" href="#contacto">Escríbeme</a>
+      </div>
+      <div class="datos">
+        <div><b>5 años</b><small>editando video</small></div>
+        <div><b>4 en 1</b><small>montaje, narrativa, audio y color</small></div>
+      </div>
+    </div>
+
+    <figure class="telefono aparece">
+      <div class="marco-reel">
+        <video id="reel" src="video/reel-presentacion.mp4" poster="img/poster-reel.jpg" muted loop playsinline preload="metadata" data-auto></video>
+        <span class="rec"><i></i>REEL</span>
+        <button class="sonido" id="sonido" type="button" aria-pressed="false">Activar sonido</button>
+      </div>
+      <figcaption><span class="tc">Mi reel</span><span class="tc">00:27</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="regla" aria-hidden="true"></div>
+
+<!-- ============ SOBRE MÍ ============ -->
+<section class="sobre" id="sobre">
+  <div class="envoltura">
+    <div class="retrato aparece">
+      <img src="img/alexander-retrato.jpg" alt="Alexander Castañeda en su lugar de trabajo" loading="lazy">
+      <span class="placa">Alexander</span>
+    </div>
+    <div class="texto aparece">
+      <span class="tc">Sobre mí</span>
+      <h2 style="margin-top:14px">Una gran idea <span class="r">no basta</span></h2>
+      <p>¡Hola! Soy <strong>Alexander</strong>, editor de video con <strong>5 años de experiencia</strong> y estudiante de la <strong>Licenciatura en Postproducción</strong>.</p>
+      <p>Una buena idea mal editada pasa desapercibida. Mi trabajo es que tu video tenga ritmo, historia e intención desde el primer segundo, y me encargo de todo el proceso:</p>
+
+      <div class="pistas" role="list" aria-label="Lo que hago en cada video">
+        <div class="pista v1" role="listitem"><span class="id">V1</span><span class="clip">Montaje <small>ritmo y cortes</small></span></div>
+        <div class="pista v2" role="listitem"><span class="id">V2</span><span class="clip">Narrativa <small>que se entienda y enganche</small></span></div>
+        <div class="pista a1" role="listitem"><span class="id">A1</span><span class="clip">Audio <small>voz limpia, música y efectos</small></span></div>
+        <div class="pista c1" role="listitem"><span class="id">CLR</span><span class="clip">Color <small>un look que se ve profesional</small></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRABAJOS ============ -->
+<section class="trabajo" id="trabajo">
+  <div class="envoltura">
+    <div class="cabecera aparece">
+      <div>
+        <span class="tc">Portafolio</span>
+        <h2 style="margin-top:14px">Mis <span class="r">trabajos</span></h2>
+        <p class="intro-seccion">YouTube, anuncios para marcas, marca personal y videoclips. Dale play a cualquiera.</p>
+      </div>
+    </div>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
+    <div class="rejilla" id="rejilla"></div>
+  </div>
+</section>
+
+<div class="regla" aria-hidden="true"></div>
+
+<!-- ============ SERVICIOS ============ -->
+<section class="servicios" id="servicios">
+  <div class="envoltura">
+    <div class="aparece">
+      <span class="tc">Servicios</span>
+      <h2 style="margin-top:14px">Lo que <span class="r">hago</span></h2>
+    </div>
+    <div class="lista-servicios">
+      <div class="servicio aparece"><span class="num">01</span><h3>Videos de YouTube</h3><p>Videos largos para marca personal: cortes con ritmo, gráficos, música y color para que la gente se quede hasta el final.</p></div>
+      <div class="servicio aparece"><span class="num">02</span><h3>Anuncios y marcas</h3><p>Reels y anuncios para negocios: clínicas, estética, servicios y más. Pensados para captar la atención en los primeros segundos.</p></div>
+      <div class="servicio aparece"><span class="num">03</span><h3>Redes sociales</h3><p>Reels y TikToks con subtítulos, efectos y transiciones que se sienten naturales en cada plataforma.</p></div>
+      <div class="servicio aparece"><span class="num">04</span><h3>Videoclips</h3><p>Dirección y edición de videos musicales, con montaje al ritmo de la canción y color con personalidad.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACTO ============ -->
+<section class="contacto" id="contacto">
+  <div class="envoltura aparece">
+    <span class="tc">Contacto</span>
+    <h2 style="margin-top:16px">Trabaja <span class="r">conmigo</span></h2>
+    <p>¿Tienes material y quieres que se vea profesional? Escríbeme por Instagram y hablamos de tu próximo proyecto.</p>
+    <div class="acciones">
+      <a class="boton" href="https://www.instagram.com/alex_artur16" target="_blank" rel="noopener">Escríbeme al DM</a>
+      <!-- CAMBIA AQUÍ: si quieres poner tu correo, quita los guiones de abajo y escribe tu correo en los dos lugares
+      <a class="boton borde" href="mailto:TU_CORREO@gmail.com">TU_CORREO@gmail.com</a>
+      -->
+    </div>
+    <div class="redes">
+      <a href="https://www.instagram.com/alex_artur16" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>
+        @alex_artur16
+      </a>
+      <a href="https://www.tiktok.com/@alex_artur16" target="_blank" rel="noopener" aria-label="TikTok">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.8V9.4a6.3 6.3 0 1 0 5.4 6.3V8.7a8.2 8.2 0 0 0 4.8 1.5V6.8l-1-.1z"/></svg>
+        TikTok
+      </a>
+      <a href="https://www.linkedin.com/in/alexander-casta%C3%B1eda-4a3a0721b" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>
+        LinkedIn
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="envoltura">
+    <span>© <span id="anio">2026</span> Alexander Castañeda · Editor de video</span>
+    <a href="#inicio">Volver arriba ↑</a>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   MIS VIDEOS (de YouTube)
+   Para agregar uno: copia una línea y cambia el id.
+   El id es lo que va después de "shorts/" o "watch?v=" en el enlace de YouTube.
+   horizontal: true  -> para videos anchos (16:9). Sin eso, se muestra vertical (Shorts).
+   Truco: los horizontales se ven mejor de dos en dos, y los verticales de cuatro en cuatro.
+   ============================================================ */
+const VIDEOS = [
+  { id:"Z6-cjhLC96c", titulo:"VSL · Tráiler",                                 cat:"Marca personal", horizontal:true },
+  { id:"h-xFdLwq-1s", titulo:"Anngi Avila · Cuánto cobrar por tu curso online", cat:"Marca personal", horizontal:true },
+  { id:"1IUE8pOC-sQ", titulo:"Business",                                      cat:"Anuncios y marcas" },
+  { id:"cAUbEXkpvBY", titulo:"Eyelash",                                       cat:"Anuncios y marcas" },
+  { id:"hjTDACjsK-k", titulo:"Doctores",                                      cat:"Anuncios y marcas" },
+  { id:"0NxQmPBd-lg", titulo:"MediBrandX",                                    cat:"Anuncios y marcas" },
+  { id:"KcL1ApK5WPM", titulo:"Anngi Avila · 1 mes de contenido en 1 día",      cat:"Marca personal", horizontal:true },
+  { id:"lWbn3xcfxO4", titulo:"Valient · ABC (Video oficial)",                 cat:"Videoclips",     horizontal:true }
+];
+
+const rejilla = document.getElementById("rejilla");
+const filtros = document.getElementById("filtros");
+const categorias = ["Todos", ...new Set(VIDEOS.map(v => v.cat))];
+
+categorias.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.className = "filtro";
+  b.type = "button";
+  const n = c === "Todos" ? VIDEOS.length : VIDEOS.filter(v => v.cat === c).length;
+  b.innerHTML = `${c}<small>${String(n).padStart(2, "0")}</small>`;
+  b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+  b.addEventListener("click", () => {
+    filtros.querySelectorAll(".filtro").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    rejilla.querySelectorAll(".pieza").forEach(p => {
+      p.classList.toggle("oculta", c !== "Todos" && p.dataset.cat !== c);
+    });
+  });
+  filtros.appendChild(b);
+});
+
+VIDEOS.forEach(v => {
+  const art = document.createElement("article");
+  art.className = "pieza aparece" + (v.horizontal ? " horizontal" : "");
+  art.dataset.cat = v.cat;
+  art.innerHTML = `
+    <div class="pantalla">
+      <img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.titulo}">
+      <button class="play" type="button" aria-label="Reproducir ${v.titulo}"><i></i></button>
+    </div>
+    <div class="pie"><b>${v.titulo}</b><em>${v.cat}</em></div>`;
+  art.querySelector(".play").addEventListener("click", e => {
+    const pantalla = e.currentTarget.parentElement;
+    pantalla.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="${v.titulo}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  });
+  rejilla.appendChild(art);
+});
+
+/* Reel de la portada: se reproduce sin sonido; el botón activa el sonido */
+const reel = document.getElementById("reel");
+const sonido = document.getElementById("sonido");
+sonido.addEventListener("click", () => {
+  reel.muted = !reel.muted;
+  if (!reel.muted) { reel.currentTime = 0; reel.play().catch(() => {}); }
+  sonido.textContent = reel.muted ? "Activar sonido" : "Silenciar";
+  sonido.setAttribute("aria-pressed", String(!reel.muted));
+});
+
+/* Aparición al hacer scroll */
+const io = new IntersectionObserver(ents => {
+  ents.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
+  });
+}, { threshold: .12 });
+document.querySelectorAll(".aparece").forEach(el => io.observe(el));
+
+/* El reel solo se reproduce cuando está en pantalla */
+const ioVid = new IntersectionObserver(ents => {
+  ents.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+  });
+}, { threshold: .4 });
+document.querySelectorAll("video[data-auto]").forEach(v => ioVid.observe(v));
+
+document.getElementById("anio").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
